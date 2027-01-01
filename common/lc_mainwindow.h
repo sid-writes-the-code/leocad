@@ -322,6 +322,7 @@ protected:
 	void ShowRenderDialog(lcRenderDialogMode RenderDialogMode);
 	void ShowInstructionsDialog();
 	void ShowPrintDialog();
+	void ShowBuildPlayerDialog();
 	void ShowImageDialog();
 	void ShowSelectDialog();
 	void CreatePreviewWidget();

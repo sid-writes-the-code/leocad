@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>lcBuildPlayerDialog</class>
+ <widget class="QDialog" name="lcBuildPlayerDialog">
+  <property name="whatsThis">
+   <string>&lt;p&gt;&lt;b&gt;Watch Build&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Watch the model being built one step at a time. Submodels are assembled first, then added to the main model; identical copies appear already assembled.&lt;/p&gt;&lt;p&gt;Steps come from the model file. When a model has no steps, LeoCAD works out an order from the bottom up, which may not match the official instructions. Nothing here changes your model.&lt;/p&gt;</string>
+  </property>
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>960</width>
+    <height>640</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Watch Build</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout" stretch="1,0">
+     <item>
+      <layout class="QVBoxLayout" name="ViewLayout" />
+     </item>
+     <item>
+      <layout class="QVBoxLayout" name="InfoLayout">
+       <item>
+        <widget class="QLabel" name="StepLabel">
+         <property name="font">
+          <font>
+           <pointsize>14</pointsize>
+           <bold>true</bold>
+          </font>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="SubModelLabel">
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="PartsLabel">
+         <property name="text">
+          <string>&amp;Parts added in this step:</string>
+         </property>
+         <property name="buddy">
+          <cstring>PartsList</cstring>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QListWidget" name="PartsList">
+         <property name="toolTip">
+          <string>Parts added to the model in this step.</string>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>280</width>
+           <height>16777215</height>
+          </size>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="EstimatedLabel">
+         <property name="text">
+          <string>Some of this model has no building steps in its file, so LeoCAD worked out an order.</string>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>280</width>
+           <height>16777215</height>
+          </size>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="ControlsLayout">
+     <item>
+      <widget class="QToolButton" name="PreviousButton">
+       <property name="toolTip">
+        <string>Go back one step.</string>
+       </property>
+       <property name="accessibleName">
+        <string>Previous step</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="PlayButton">
+       <property name="toolTip">
+        <string>Start or pause building.</string>
+       </property>
+       <property name="autoDefault">
+        <bool>true</bool>
+       </property>
+       <property name="default">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QToolButton" name="NextButton">
+       <property name="toolTip">
+        <string>Go forward one step.</string>
+       </property>
+       <property name="accessibleName">
+        <string>Next step</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QSlider" name="StepSlider">
+       <property name="toolTip">
+        <string>Jump to any step.</string>
+       </property>
+       <property name="accessibleName">
+        <string>Step</string>
+       </property>
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="SpeedLabel">
+       <property name="toolTip">
+        <string>Time spent on each step.</string>
+       </property>
+       <property name="text">
+        <string>&amp;Speed:</string>
+       </property>
+       <property name="buddy">
+        <cstring>SpeedCombo</cstring>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="SpeedCombo">
+       <property name="toolTip">
+        <string>Time spent on each step.</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QCheckBox" name="HighlightCheck">
+       <property name="toolTip">
+        <string>Outline the parts added in the current step.</string>
+       </property>
+       <property name="text">
+        <string>&amp;Highlight new parts</string>
+       </property>
+       <property name="checked">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QDialogButtonBox" name="buttonBox">
+     <property name="standardButtons">
+      <set>QDialogButtonBox::Close|QDialogButtonBox::Help</set>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources />
+ <connections>
+  <connection>
+   <sender>buttonBox</sender>
+   <signal>rejected()</signal>
+   <receiver>lcBuildPlayerDialog</receiver>
+   <slot>reject()</slot>
+  </connection>
+ </connections>
+</ui>

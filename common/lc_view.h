@@ -138,6 +138,12 @@ public:
 		return mModel;
 	}
 
+	// Highlights parts added in the current step regardless of the preference.
+	void SetHighlightNewParts(bool Highlight)
+	{
+		mHighlightNewParts = Highlight;
+	}
+
 	lcViewType GetViewType() const
 	{
 		return mViewType;
@@ -368,6 +374,7 @@ protected:
 	int mWidth = 1;
 	int mHeight = 1;
 	lcViewType mViewType;
+	bool mHighlightNewParts = false;
 
 	int mMouseX = 0;
 	int mMouseY = 0;
