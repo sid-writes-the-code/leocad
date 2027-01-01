@@ -10,6 +10,7 @@
 #include "lc_qutils.h"
 #include "lc_updatedialog.h"
 #include "lc_aboutdialog.h"
+#include "lc_buildplayerdialog.h"
 #include "lc_selectdialog.h"
 #include "lc_setsdatabasedialog.h"
 #include "lc_htmldialog.h"
@@ -288,6 +289,7 @@ void lcMainWindow::CreateActions()
 	mActions[LC_VIEW_TIME_PREVIOUS]->setIcon(QIcon(":/resources/time_previous.png"));
 	mActions[LC_VIEW_TIME_NEXT]->setIcon(QIcon(":/resources/time_next.png"));
 	mActions[LC_VIEW_TIME_LAST]->setIcon(QIcon(":/resources/time_last.png"));
+	mActions[LC_VIEW_TIME_WATCH_BUILD]->setIcon(QIcon(":/resources/time_play.png"));
 	mActions[LC_VIEW_TIME_ADD_KEYS]->setIcon(QIcon(":/resources/time_add_keys.png"));
 	mActions[LC_HELP_HOMEPAGE]->setIcon(QIcon(":/resources/help_homepage.png"));
 
@@ -522,6 +524,7 @@ void lcMainWindow::CreateMenus()
 	StepMenu->addAction(mActions[LC_VIEW_TIME_PREVIOUS]);
 	StepMenu->addAction(mActions[LC_VIEW_TIME_NEXT]);
 	StepMenu->addAction(mActions[LC_VIEW_TIME_LAST]);
+	StepMenu->addAction(mActions[LC_VIEW_TIME_WATCH_BUILD]);
 	StepMenu->addSeparator();
 	StepMenu->addAction(mActions[LC_VIEW_TIME_INSERT_BEFORE]);
 	StepMenu->addAction(mActions[LC_VIEW_TIME_INSERT_AFTER]);
@@ -687,6 +690,7 @@ void lcMainWindow::CreateToolBars()
 	mTimeToolBar->addAction(mActions[LC_VIEW_TIME_PREVIOUS]);
 	mTimeToolBar->addAction(mActions[LC_VIEW_TIME_NEXT]);
 	mTimeToolBar->addAction(mActions[LC_VIEW_TIME_LAST]);
+	mTimeToolBar->addAction(mActions[LC_VIEW_TIME_WATCH_BUILD]);
 	mTimeToolBar->addAction(mActions[LC_VIEW_TIME_ADD_KEYS]);
 
 	mToolsToolBar = addToolBar(tr("Tools"));
@@ -1620,6 +1624,20 @@ void lcMainWindow::ShowInstructionsDialog()
 	Dialog->setWindowModality(Qt::ApplicationModal);
 	Dialog->setAttribute(Qt::WA_DeleteOnClose);
 	Dialog->show();
+}
+
+void lcMainWindow::ShowBuildPlayerDialog()
+{
+	const lcModel* Model = GetActiveModel();
+
+	if (!Model)
+		return;
+
+	QApplication::setOverrideCursor(Qt::WaitCursor);
+	lcBuildPlayerDialog Dialog(this, *Model);
+	QApplication::restoreOverrideCursor();
+
+	Dialog.exec();
 }
 
 void lcMainWindow::ShowPrintDialog()
@@ -3615,6 +3633,10 @@ void lcMainWindow::HandleCommand(lcCommandId CommandId)
 	case LC_VIEW_TIME_LAST:
 		if (ActiveModel)
 			ActiveModel->ShowLastStep();
+		break;
+
+	case LC_VIEW_TIME_WATCH_BUILD:
+		ShowBuildPlayerDialog();
 		break;
 
 	case LC_VIEW_TIME_INSERT_BEFORE:

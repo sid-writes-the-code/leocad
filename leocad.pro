@@ -243,6 +243,8 @@ SOURCES += \
 	common/lc_assettypes.cpp \
 	common/lc_blenderpreferences.cpp \
 	common/lc_bricklink.cpp \
+	common/lc_buildplayerdialog.cpp \
+	common/lc_buildsequence.cpp \
 	common/lc_category.cpp \
 	common/lc_categorydialog.cpp \
 	common/lc_collapsiblewidget.cpp \
@@ -333,6 +335,8 @@ HEADERS += \
 	common/lc_background.h \
 	common/lc_blenderpreferences.h \
 	common/lc_bricklink.h \
+	common/lc_buildplayerdialog.h \
+	common/lc_buildsequence.h \
 	common/lc_category.h \
 	common/lc_categorydialog.h \
 	common/lc_collapsiblewidget.h \
@@ -418,6 +422,7 @@ HEADERS += \
 FORMS += \
 	common/lc_aboutdialog.ui \
 	common/lc_arraydialog.ui \
+	common/lc_buildplayerdialog.ui \
 	common/lc_categorydialog.ui \
 	common/lc_editgroupsdialog.ui \
 	common/lc_eyesightsettingsdialog.ui \

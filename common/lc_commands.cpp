@@ -1195,6 +1195,14 @@ const lcCommand gCommands[] =
 		QT_TRANSLATE_NOOP("WhatsThis", "<p><b>Last Step</b></p><p>Display the last building step of the current model. Use this to return to the completed model after inspecting earlier steps.</p>"),
 		"Alt+Down"
 	},
+	// LC_VIEW_TIME_WATCH_BUILD
+	{
+		QT_TRANSLATE_NOOP("Action", "View.Time.WatchBuild"),
+		QT_TRANSLATE_NOOP("Menu", "Watch Build..."),
+		QT_TRANSLATE_NOOP("Status", "Watch the model being built step by step"),
+		QT_TRANSLATE_NOOP("WhatsThis", "<p><b>Watch Build</b></p><p>Play the building steps of the current model from start to finish, including how each submodel is assembled. Models without steps are built from the bottom up. Your model is not changed.</p>"),
+		""
+	},
 	// LC_VIEW_TIME_INSERT_BEFORE
 	{
 		QT_TRANSLATE_NOOP("Action", "View.Time.InsertBefore"),

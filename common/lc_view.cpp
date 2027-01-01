@@ -1192,7 +1192,7 @@ lcShadingMode lcView::BuildScene(lcScene& Scene, const lcCameraParameters& Camer
 	if (!RenderImage)
 		Scene.SetModelEditingPath(mSubmodelEditingPath, mActiveSubmodelTransform);
 
-	mModel->GetScene(&Scene, mCamera, Step, Preferences.mHighlightNewParts, Preferences.mFadeSteps && mViewType == lcViewType::View, !RenderImage);
+	mModel->GetScene(&Scene, mCamera, Step, mHighlightNewParts || Preferences.mHighlightNewParts, Preferences.mFadeSteps && mViewType == lcViewType::View, !RenderImage);
 	Scene.End();
 
 	return ShadingMode;

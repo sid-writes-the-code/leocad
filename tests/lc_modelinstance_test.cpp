@@ -2,6 +2,8 @@
 #include "lc_application.h"
 #include "lc_assetloader.h"
 #include "lc_blenderpreferences.h"
+#include "lc_buildplayerdialog.h"
+#include "lc_buildsequence.h"
 #include "lc_commandline.h"
 #include "lc_colors.h"
 #include "lc_placement.h"
@@ -158,6 +160,8 @@ private slots:
 	void TerminalStudPlacement();
 	void ConnectedSelectionModes();
 	void SubmodelConnectionPlacement();
+	void BuildSequenceFollowsSteps();
+	void BuildSequenceEstimatesMissingSteps();
 	void ConnectedSelectionExternalProject();
 	void StudDragOccupiedContact();
 	void StudDragIncludesSelectedPieceOutsideStep();
@@ -2189,6 +2193,108 @@ void lcModelInstanceTests::ConnectedSelectionModes()
 	QVERIFY(!Pieces[3]->IsSelected());
 	QVERIFY(!Pieces[4]->IsSelected());
 	QVERIFY(ChildPiece->mModelWorld.GetTranslation() == EarlyPosition);
+}
+
+void lcModelInstanceTests::BuildSequenceFollowsSteps()
+{
+	LoadStudFixtures();
+	QTemporaryFile File(QDir::temp().filePath("leocad-build-XXXXXX.mpd"));
+	QVERIFY(File.open());
+	File.write("0 FILE main.ldr\n"
+			   "1 4 0 0 0 1 0 0 0 1 0 0 0 1 3005.dat\n"
+			   "0 STEP\n"
+			   "1 1 100 0 0 1 0 0 0 1 0 0 0 1 child.ldr\n"
+			   "1 1 200 0 0 1 0 0 0 1 0 0 0 1 child.ldr\n"
+			   "0 STEP\n"
+			   "1 4 0 -24 0 1 0 0 0 1 0 0 0 1 3005.dat\n"
+			   "0 FILE child.ldr\n"
+			   "1 16 0 0 0 1 0 0 0 1 0 0 0 1 3005.dat\n"
+			   "0 STEP\n"
+			   "1 14 0 -24 0 1 0 0 0 1 0 0 0 1 3005.dat\n");
+	File.close();
+
+	lcModelInstanceTestStudProject Scope;
+	QVERIFY(Scope.Current.Load(File.fileName()));
+	lcModel* Model = Scope.Current.GetMainModel();
+	Model->WaitForAssets();
+
+	const lcBuildSequence Sequence(*Model);
+	const std::vector<lcBuildSequenceStep>& Steps = Sequence.GetSteps();
+	const lcModel* Child = Model->GetPieces()[1]->mPieceData->GetModel();
+
+	// Main part, the child's two steps, its finished copy, then the last main part.
+	QCOMPARE(Steps.size(), size_t(5));
+	QVERIFY(!Sequence.HasEstimatedSteps());
+	QVERIFY(!Steps[0].SubModel);
+	QCOMPARE(Steps[1].SubModel, Child);
+	QCOMPARE(Steps[2].SubModel, Child);
+	QVERIFY(!Steps[3].SubModel);
+	QCOMPARE(Steps[1].Parts.size(), size_t(1));
+	QCOMPARE(Steps[3].Parts.size(), size_t(2));
+
+	// Placement and inherited colors come from the instance, explicit colors from the submodel.
+	QVERIFY(Steps[2].Parts[0].Transform.GetTranslation() == lcVector3(100, 0, 24));
+	QVERIFY(Steps[3].Parts[1].Transform.GetTranslation() == lcVector3(200, 0, 24));
+	QCOMPARE(Steps[1].Parts[0].ColorIndex, lcGetColorIndex(1));
+	QCOMPARE(Steps[2].Parts[0].ColorIndex, lcGetColorIndex(14));
+
+	const size_t PieceCount = Model->GetPieces().size();
+	const lcStep CurrentStep = Model->GetCurrentStep();
+	lcBuildPlayerDialog Dialog(nullptr, *Model);
+
+	QCOMPARE(Dialog.GetStepCount(), lcStep(5));
+	QCOMPARE(Dialog.GetModel()->GetPieces().size(), size_t(6));
+	QCOMPARE(Dialog.GetModel()->GetLastStep(), lcStep(5));
+	QCOMPARE(Dialog.GetModel()->GetCurrentStep(), lcStep(1));
+
+	QSlider* Slider = Dialog.findChild<QSlider*>("StepSlider");
+	QVERIFY(Slider);
+	Slider->setValue(4);
+	QCOMPARE(Dialog.GetModel()->GetCurrentStep(), lcStep(4));
+	QCOMPARE(Dialog.findChild<QListWidget*>("PartsList")->count(), 2);
+
+	// Watching a build leaves the source model alone.
+	QCOMPARE(Model->GetPieces().size(), PieceCount);
+	QCOMPARE(Model->GetCurrentStep(), CurrentStep);
+	QVERIFY(!Scope.Current.IsModified());
+}
+
+void lcModelInstanceTests::BuildSequenceEstimatesMissingSteps()
+{
+	const auto Box = [](float X, float Z)
+	{
+		return lcBoundingBox{ lcVector3(X, 0, Z), lcVector3(X + 20, 20, Z + 24) };
+	};
+
+	QVERIFY(lcBuildSequence::EstimateSteps({}).empty());
+
+	// Listed top first, with a small offset inside the bottom layer.
+	const std::vector<std::vector<size_t>> Expected{ { 2, 1 }, { 0 } };
+	QVERIFY(lcBuildSequence::EstimateSteps({ Box(0, 24), Box(40, 0), Box(0, 1) }) == Expected);
+
+	const std::vector<std::vector<size_t>> Wide = lcBuildSequence::EstimateSteps(std::vector<lcBoundingBox>(lcBuildSequence::mMaxEstimatedStepParts + 1, Box(0, 0)));
+	QCOMPARE(Wide.size(), size_t(2));
+	QCOMPARE(Wide[1].size(), size_t(1));
+
+	LoadStudFixtures();
+	QTemporaryFile File(QDir::temp().filePath("leocad-build-XXXXXX.ldr"));
+	QVERIFY(File.open());
+
+	const int PartCount = static_cast<int>(lcBuildSequence::mMaxUnorderedParts) + 1;
+
+	for (int Part = 0; Part < PartCount; Part++)
+		File.write(QString("1 4 0 %1 0 1 0 0 0 1 0 0 0 1 3005.dat\n").arg((Part - PartCount) * 24).toLatin1());
+
+	File.close();
+
+	lcModelInstanceTestStudProject Scope;
+	QVERIFY(Scope.Current.Load(File.fileName()));
+	Scope.Current.GetMainModel()->WaitForAssets();
+
+	const lcBuildSequence Sequence(*Scope.Current.GetMainModel());
+	QVERIFY(Sequence.HasEstimatedSteps());
+	QCOMPARE(Sequence.GetSteps().size(), size_t(PartCount));
+	QCOMPARE(Sequence.GetSteps().front().Parts[0].Transform.GetTranslation().z, 24.0f);
 }
 
 void lcModelInstanceTests::SubmodelConnectionPlacement()
